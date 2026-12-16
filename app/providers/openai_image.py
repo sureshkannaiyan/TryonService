@@ -56,6 +56,8 @@ class OpenAIImageEditProvider(TryOnProvider):
                     },
                     files=multipart,
                 )
+        except (httpx.ConnectTimeout, httpx.ConnectError) as exc:
+            raise ProviderCallError("PROVIDER_CONNECTION_ERROR", accepted=False, retryable=True) from exc
         except (httpx.TimeoutException, httpx.HTTPError) as exc:
             # Synchronous edit may have completed upstream; do not retry via fallback.
             raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None) from exc
