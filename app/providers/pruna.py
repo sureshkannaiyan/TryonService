@@ -88,8 +88,10 @@ class PrunaTryOnProvider(TryOnProvider):
                 raise ProviderCallError("PROVIDER_CONNECTION_ERROR", accepted=False, retryable=True) from exc
             except (httpx.TimeoutException, httpx.HTTPError) as exc:
                 raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None) from exc
-            if response.status_code in {429, 503}:
+            if response.status_code == 429:
                 raise ProviderCallError("PROVIDER_TEMPORARILY_UNAVAILABLE", accepted=False, retryable=True)
+            if response.status_code == 503 or response.status_code >= 500:
+                raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None)
             if 400 <= response.status_code < 500:
                 raise ProviderCallError("PROVIDER_INPUT_REJECTED", accepted=False)
             if response.status_code >= 500:
