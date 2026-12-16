@@ -312,3 +312,24 @@ class AuditLog(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     ip_address: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ProviderConfiguration(Base, TimestampMixin):
+    """Single global provider routing policy; credentials never leave the server."""
+    __tablename__ = "provider_configurations"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    configuration_key: Mapped[str] = mapped_column(String(40), unique=True, default="global")
+    primary_provider: Mapped[str] = mapped_column(String(40), default="pruna")
+    fallback_provider: Mapped[str | None] = mapped_column(String(40))
+    automatic_failover: Mapped[bool] = mapped_column(Boolean, default=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    openai_model: Mapped[str] = mapped_column(String(120), default="gpt-image-2.6-sunburst")
+    openai_credential_encrypted: Mapped[str | None] = mapped_column(Text)
+    pruna_model_profile: Mapped[str] = mapped_column(String(120), default="p-image-try-on")
+    pruna_credential_encrypted: Mapped[str | None] = mapped_column(Text)
+    openai_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    pruna_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_health_check_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_health_status: Mapped[str | None] = mapped_column(String(24))
+    last_health_message: Mapped[str | None] = mapped_column(String(240))
+    updated_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
