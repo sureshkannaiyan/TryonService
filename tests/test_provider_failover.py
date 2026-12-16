@@ -76,3 +76,27 @@ async def test_disabled_failover_does_not_use_fallback(monkeypatch):
             config, person_image=b"person", garment_images=[b"garment"], profile="apparel.standard"
         )
     assert calls == ["pruna"]
+
+
+@pytest.mark.asyncio
+async def test_poll_existing_job_uses_disabled_original_provider(monkeypatch):
+    from app.services import provider_execution
+
+    config = SimpleNamespace(
+        pruna_enabled=False,
+        pruna_credential_encrypted="encrypted",
+        pruna_model_profile="p-image-try-on",
+    )
+    class _ExistingProvider:
+        async def poll(self, *, private_reference):
+            return private_reference
+
+    monkeypatch.setattr(provider_execution, "build_provider",
+                        lambda code, configuration, **kwargs: (
+                            _ExistingProvider() if kwargs.get("require_enabled") is False
+                            else (_ for _ in ()).throw(AssertionError("poll must bypass new-job enablement"))
+                        ))
+    result = await provider_execution.poll_existing_tryon(
+        config, provider_code="pruna", private_reference="pruna:accepted-job"
+    )
+    assert result == "pruna:accepted-job"
