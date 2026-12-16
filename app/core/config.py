@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     yearly_discount_bps: int = 500
     payg_min_topup_paise: int = 9900
     provider_encryption_key: str = ""
+    platform_admin_api_token: str = ""
 
     @property
     def is_production(self) -> bool:
