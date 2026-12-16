@@ -63,3 +63,17 @@ Live monitor: queued/processing/succeeded/failed counts; tenant, user, Menmozhi 
 - HTTPS, secure cookies, CSRF protections where applicable, strict CORS, request size limits, rate limits and SSRF-safe remote image handling.
 - Every job/image/result access must enforce tenant ownership.
 - Explicit photo consent, retention/deletion controls, and no training use without explicit opt-in.
+
+## AI provider configuration and failover
+- Super Admin can configure and enable/disable the supported image-generation backends from the platform dashboard.
+- Initial selectable backends: OpenAI image generation (configured model identifier) and Pruna try-on.
+- Super Admin selects a primary backend, optional fallback backend, and whether automatic failover is enabled.
+- Credentials are submitted only to the backend, encrypted at rest using a dedicated Fernet key, never returned by settings APIs, and never shown to tenants.
+- Dashboard displays credential-configured state, enabled state, last health check and sanitized health status; it never displays secret values.
+- Provider configuration changes are audited and take effect for new jobs. Jobs already accepted by a backend continue polling that same backend.
+- Health checks use a lightweight provider-specific validation request where supported. Do not send customer photos merely to test connectivity.
+- Automatic fallback is allowed only when the primary is confirmed unavailable before accepting a generation request, or when a definitive retryable failure proves no job was accepted. An ambiguous timeout after submission must be reconciled before retrying to avoid duplicate generation and duplicate hit settlement.
+- Both adapters must satisfy the same Menmozhi provider interface and compatible image/profile requirements before being selectable for that profile.
+- OpenAI image generation and a purpose-built virtual try-on endpoint are not automatically interchangeable. The OpenAI adapter must be implemented and validated with the same person/garment input contract and acceptable apparel fidelity before enabling it as fallback for production traffic.
+- Provider names, model identifiers, health diagnostics and failover controls are visible only to Super Admin. Customer APIs, webhooks and tenant dashboard remain provider-neutral.
+- The temporary bootstrap admin-token endpoint is for initial development only; replace it with OTP/session-based platform-admin RBAC before public production deployment.
