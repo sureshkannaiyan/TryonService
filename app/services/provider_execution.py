@@ -1,5 +1,4 @@
 """Execution helpers shared by the async worker and playground/API services."""
-from app.db.session import SessionLocal
 from app.providers.configuration import get_active_configuration
 from app.providers.factory import build_provider
 from app.providers.router import submit_with_failover
