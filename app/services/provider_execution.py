@@ -20,6 +20,10 @@ async def submit_configured_tryon(session, *, person_image: bytes, garment_image
 
 
 async def poll_existing_tryon(configuration, *, provider_code: str, private_reference: str):
-    """Poll with the same provider that accepted the original job."""
-    provider = build_provider(provider_code, configuration)
+    """Poll with the same provider that accepted the original job.
+
+    Provider disablement controls new submissions only; it must not strand jobs
+    that were already accepted by that provider.
+    """
+    provider = build_provider(provider_code, configuration, require_enabled=False)
     return await provider.poll(private_reference=private_reference)
