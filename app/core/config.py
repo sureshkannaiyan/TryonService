@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     subscription_gst_bps: int = 1800
     yearly_discount_bps: int = 500
     payg_min_topup_paise: int = 9900
+    provider_encryption_key: str = ""
 
     @property
     def is_production(self) -> bool:
