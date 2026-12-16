@@ -77,3 +77,13 @@ Live monitor: queued/processing/succeeded/failed counts; tenant, user, Menmozhi 
 - OpenAI image generation and a purpose-built virtual try-on endpoint are not automatically interchangeable. The OpenAI adapter must be implemented and validated with the same person/garment input contract and acceptable apparel fidelity before enabling it as fallback for production traffic.
 - Provider names, model identifiers, health diagnostics and failover controls are visible only to Super Admin. Customer APIs, webhooks and tenant dashboard remain provider-neutral.
 - The temporary bootstrap admin-token endpoint is for initial development only; replace it with OTP/session-based platform-admin RBAC before public production deployment.
+
+
+## Provider adapter implementation notes
+- Pruna uses the documented file-upload endpoint, asynchronous prediction submission, prediction status endpoint and delivery URL. Uploaded input files are sent as bytes; the application must apply its image normalization and size limits before calling the adapter.
+- OpenAI uses the Images Edits endpoint with the person image first and garment references as subsequent images. This adapter is synchronous and returns the completed image bytes immediately.
+- OpenAI GPT Image editing is not contractually equivalent to a dedicated virtual try-on model. Keep it marked experimental until apparel fidelity, identity preservation, color/pattern accuracy and supported category behavior are evaluated.
+- A connectivity test must not generate an image. OpenAI checks model metadata; Pruna uploads only a synthetic 1x1 image to verify credential acceptance and upload availability.
+- Persist the actual selected provider on every accepted job. Poll using that stored provider, not the current global primary setting.
+- Automatic failover is permitted only for a definitive retryable rejection with explicit confirmation that no generation was accepted. Timeouts, connection drops during submission and ambiguous server errors must remain in an indeterminate/reconciliation state.
+- The provider execution helper is available to the worker/service layer. The public submission endpoint remains disabled until API-key authentication, tenant asset ownership, wallet reservation, idempotency, durable queueing and result storage are integrated.

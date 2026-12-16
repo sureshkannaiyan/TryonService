@@ -30,4 +30,17 @@ Pay-as-you-go minimum top-up: ₹99. These are initial configurable defaults, no
 - Provider identity, model names, credentials, URLs, job IDs and raw errors stay private.
 - Super Admin manages global and per-tenant pricing, offers, hit allocations, account access, live jobs and generation images/history.
 
-## Provider operations\n\nSuper Admin can configure the primary and fallback image backend, toggle providers, and enable automatic failover. Provider credentials are encrypted server-side and never returned by the settings API. Failover is guarded against ambiguous submission timeouts to avoid duplicate jobs. OpenAI image generation must pass the same try-on input/quality validation before being enabled as a production fallback.\n\nSee `docs/PRODUCT_REQUIREMENTS.md` and `docs/SECURITY.md`.
+## Provider operations
+
+Super Admin can configure Pruna P-Image-Try-On or OpenAI GPT Image editing as the primary backend, with an optional fallback. Provider credentials are encrypted server-side and never returned by the settings API.
+
+Implemented adapters:
+- Pruna: uploads the person and garment images, submits an asynchronous try-on prediction, polls its status and downloads the result.
+- OpenAI: submits a synchronous GPT Image edit with the person image first and garment references after it. This is an experimental fallback, not a dedicated try-on model; validate garment fidelity for each profile before production use.
+- Connectivity test: OpenAI checks model access without generation. Pruna uploads a synthetic 1x1 test image to validate authentication and file-upload availability; it does not run an image generation.
+
+Automatic failover occurs only after a definitive retryable rejection before generation acceptance. Timeouts and ambiguous upstream errors do not trigger fallback. The accepted provider must be persisted with the job, and polling must continue through that provider.
+
+The shared worker entry points are in `app/services/provider_execution.py`. The public `/v1/tryons` endpoint is still not connected to the full job, asset, wallet and queue pipeline.
+
+The temporary `X-Platform-Admin-Token` authentication is development-only. Replace it with OTP/session-based platform-admin RBAC before public production deployment.

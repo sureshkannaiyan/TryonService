@@ -259,6 +259,7 @@ class TryOnJob(Base, TimestampMixin):
     internal_cost_paise: Mapped[int | None] = mapped_column(BigInteger)
     sanitized_error_code: Mapped[str | None] = mapped_column(String(60))
     provider_reference: Mapped[str | None] = mapped_column(String(160))  # private; never serialize to tenant
+    provider_code: Mapped[str | None] = mapped_column(String(40))  # private provider identity for job polling
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
