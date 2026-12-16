@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.db.models import ProviderConfiguration
+from app.db.models import AuditLog, ProviderConfiguration
 from app.db.session import get_db
 from app.providers.configuration import encrypt_secret
 from app.schemas.providers import ProviderConfigurationResponse, ProviderConfigurationUpdate
@@ -87,6 +87,5 @@ async def update_provider_settings(
         row.openai_credential_encrypted = encrypt_secret(payload.openai_api_key)
     if payload.pruna_api_key:
         row.pruna_credential_encrypted = encrypt_secret(payload.pruna_api_key)
-    await db.commit()
-    await db.refresh(row)
+    db.add(AuditLog(tenant_id=None, actor_user_id=None, action="provider.configuration.updated",\n                    target_type="provider_configuration", target_id=row.id,\n                    details={"primary_provider": row.primary_provider,\n                             "fallback_provider": row.fallback_provider,\n                             "automatic_failover": row.automatic_failover,\n                             "enabled": row.enabled}))\n    await db.commit()\n    await db.refresh(row)
     return to_response(row)
