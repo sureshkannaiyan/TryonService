@@ -84,6 +84,8 @@ class PrunaTryOnProvider(TryOnProvider):
                     headers={**self.headers, "Model": self.model_profile, "Content-Type": "application/json"},
                     json=body,
                 )
+            except (httpx.ConnectTimeout, httpx.ConnectError) as exc:
+                raise ProviderCallError("PROVIDER_CONNECTION_ERROR", accepted=False, retryable=True) from exc
             except (httpx.TimeoutException, httpx.HTTPError) as exc:
                 raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None) from exc
             if response.status_code in {429, 503}:
