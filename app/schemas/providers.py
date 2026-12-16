@@ -43,3 +43,10 @@ class ProviderConfigurationResponse(BaseModel):
     last_health_check_at: datetime | None
     last_health_status: str | None
     last_health_message: str | None
+
+
+class ProviderHealthResponse(BaseModel):
+    provider: str
+    healthy: bool
+    status: str
+    message: str
