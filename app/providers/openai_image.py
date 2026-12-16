@@ -61,8 +61,10 @@ class OpenAIImageEditProvider(TryOnProvider):
         except (httpx.TimeoutException, httpx.HTTPError) as exc:
             # Synchronous edit may have completed upstream; do not retry via fallback.
             raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None) from exc
-        if response.status_code in {429, 503}:
+        if response.status_code == 429:
             raise ProviderCallError("PROVIDER_TEMPORARILY_UNAVAILABLE", accepted=False, retryable=True)
+        if response.status_code == 503 or response.status_code >= 500:
+            raise ProviderCallError("PROVIDER_SUBMISSION_UNKNOWN", accepted=None)
         if 400 <= response.status_code < 500:
             raise ProviderCallError("PROVIDER_REQUEST_REJECTED", accepted=False)
         if response.status_code >= 500:
