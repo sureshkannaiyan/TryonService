@@ -1,14 +1,10 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Menmozhi TryOn API", version="0.1.0")
+from app.api.routes.health import router as health_router
+from app.api.routes.public_tryons import router as tryons_router
+from app.core.config import get_settings
 
-
-@app.get("/healthz", tags=["health"])
-async def healthz() -> dict[str, str]:
-    return {"status": "ok", "service": "menmozhi-tryon"}
-
-
-@app.get("/readyz", tags=["health"])
-async def readyz() -> dict[str, str]:
-    # Database and Redis readiness checks will be wired in with infrastructure.
-    return {"status": "ready"}
+settings = get_settings()
+app = FastAPI(title=settings.app_name, version="0.1.0", debug=settings.debug)
+app.include_router(health_router)
+app.include_router(tryons_router)
