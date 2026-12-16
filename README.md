@@ -30,4 +30,4 @@ Pay-as-you-go minimum top-up: ₹99. These are initial configurable defaults, no
 - Provider identity, model names, credentials, URLs, job IDs and raw errors stay private.
 - Super Admin manages global and per-tenant pricing, offers, hit allocations, account access, live jobs and generation images/history.
 
-See `docs/PRODUCT_REQUIREMENTS.md` and `docs/SECURITY.md`.
+## Provider operations\n\nSuper Admin can configure the primary and fallback image backend, toggle providers, and enable automatic failover. Provider credentials are encrypted server-side and never returned by the settings API. Failover is guarded against ambiguous submission timeouts to avoid duplicate jobs. OpenAI image generation must pass the same try-on input/quality validation before being enabled as a production fallback.\n\nSee `docs/PRODUCT_REQUIREMENTS.md` and `docs/SECURITY.md`.
